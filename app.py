@@ -1379,6 +1379,23 @@ elif pagina == "💰 Comparativo FP y FM":
             for m in mes_sel:
                 _periodos_ok.add("{}{}".format(str(a), str(int(m)).zfill(2)))
 
+    # Incluir periodos de SICETAC y FP para los anos seleccionados,
+    # aunque el mes no exista en datos RNDC (ej. oct/nov/dic 2026).
+    _anos_sel_str = set(str(a) for a in ano_sel) if ano_sel else set()
+    if _anos_sel_str:
+        if not df_sicetac.empty and "PERIODO" in df_sicetac.columns:
+            for p in df_sicetac["PERIODO"].astype(str).unique():
+                if p[:4] in _anos_sel_str:
+                    _periodos_ok.add(p)
+        if not df_sic_trend.empty and "PERIODO" in df_sic_trend.columns:
+            for p in df_sic_trend["PERIODO"].astype(str).unique():
+                if p[:4] in _anos_sel_str:
+                    _periodos_ok.add(p)
+        if not df_costos.empty and "MES_FP" in df_costos.columns:
+            for p in df_costos["MES_FP"].astype(str).unique():
+                if p[:4] in _anos_sel_str:
+                    _periodos_ok.add(p)
+
     # -- SICETAC --
     if not df_sicetac.empty and _periodos_ok:
         df_sicetac_filt = df_sicetac[
